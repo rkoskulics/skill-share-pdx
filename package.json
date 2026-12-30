@@ -1,0 +1,17 @@
+{
+  "name": "skill-share-pdx",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node tests/serve.mjs . 8000",
+    "test": "npm run build && npm run test:rules && npm run test:browser",
+    "test:rules": "sh tests/rules.sh",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "puppeteer-core": "26.2.0",
+    "wrangler": "4.173.1"
+  }
+}

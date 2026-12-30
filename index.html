@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill Share PDX</title>
+<meta name="claude:search" content="Invite-only skill sharing app for Portland neighbors, shown here as a working preview with made-up people. Search skills by keyword and area, list skills to teach, set a chat link, and manage invitations. Teal carpet-pattern header over white flyers. Also called a skill exchange, time bank or community class board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Instrument+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="demo" hidden>
+  <span>Preview with made-up people. Nothing is sent.</span>
+  <label for="view-as">View as</label>
+  <select id="view-as">
+    <option value="organizer@example.com">Admin</option>
+    <option value="newmember@example.com">Newly invited person</option>
+    <option value="">Logged out</option>
+  </select>
+  <button type="button" id="reset">Reset</button>
+</div>
+<header><a class="brand" href="#find">Skill Share PDX</a><nav id="nav" aria-label="Main"></nav></header>
+<main id="main"><p class="wrap">Loading…</p></main>
+<p id="toast" role="status" hidden></p>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
