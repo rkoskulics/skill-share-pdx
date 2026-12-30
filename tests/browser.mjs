@@ -122,9 +122,39 @@ test('an invited person joins, lists a skill, and an admin removes them', async 
   assert.deepEqual(t.errors, []);
 });
 
+test('a name opens everything that person teaches', async () => {
+  const t = await openPreview();
+  await t.fill('#q', 'sourdough');
+  await t.click('Maya Okafor');
+  await t.sees('Knife sharpening');
+  assert.equal(await t.text('h1'), 'Maya Okafor');
+  assert.equal(await t.count('.flyer'), 2, 'the search does not narrow this page');
+  assert.equal(await t.count('a[href="https://signal.me/#eu/sample-maya"]'), 1);
+  await t.page.reload();
+  await t.sees('Knife sharpening');
+  await t.page.goBack();
+  await t.page.waitForSelector('#q');
+  assert.equal(await t.count('.flyer'), 1, 'the search is still there');
+
+  await t.page.evaluate(() => { location.hash = 'person/nobody'; });
+  await t.sees('No skills to show');
+  assert.deepEqual(t.errors, []);
+});
+
+test('going back from a person keeps your place in the list', async () => {
+  const t = await openPreview({ width: 360, height: 760 });
+  await t.page.evaluate(() => scrollTo(0, 1500));
+  await t.click('Theo Lindqvist');
+  await t.page.waitForSelector('.who');
+  assert.equal(await t.page.evaluate(() => scrollY), 0);
+  await t.click('Back to all skills');
+  await t.page.waitForSelector('#q');
+  await t.until(() => Math.abs(scrollY - 1500) < 5);
+});
+
 test('nothing runs off the side of a small phone', async () => {
   const t = await openPreview({ width: 360, height: 760 });
-  for (const [view, sel] of [['find', '#q'], ['teach', '#title'], ['profile', '#name'], ['people', '#invite-email']]) {
+  for (const [view, sel] of [['find', '#q'], ['teach', '#title'], ['profile', '#name'], ['people', '#invite-email'], ['person/maya%40example.com', '.who']]) {
     await t.page.evaluate(v => { location.hash = v; }, view);
     await t.page.waitForSelector(sel);
     assert.ok(await t.page.evaluate(() => document.documentElement.scrollWidth <= 360), view);
@@ -173,6 +203,9 @@ test('live: log in with a code', async () => {
   await t.fill('#code', '111111');
   await t.click('Log in');
   await t.sees('Bread');
+  await t.click('Ann');
+  await t.page.waitForSelector('.who');
+  assert.equal(await t.text('h1'), 'Ann');
   assert.deepEqual(t.errors, []);
 });
 

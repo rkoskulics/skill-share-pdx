@@ -34,6 +34,9 @@ nav a:hover,nav button:hover{text-decoration:underline}nav a[aria-current]{backg
 .flyer h2,.rows strong{overflow-wrap:anywhere}.details{white-space:pre-line}
 .person{margin-top:auto;display:flex;align-items:center;gap:12px}.person strong,.person span{display:block}.person div span{color:var(--soft);font-size:15px}
 .person .badge{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-weight:600}
+.person .name{color:inherit;font-weight:600;padding:6px 0;text-underline-offset:3px;overflow-wrap:anywhere}
+.back{display:inline-block;padding:10px 0;color:inherit}
+.who{flex-wrap:wrap;margin-block:8px 28px}.who>div{flex:0 1 auto;margin-right:12px}.who h1{overflow-wrap:anywhere}
 .empty{grid-column:1/-1;display:grid;gap:12px;justify-items:start;background:var(--card);padding:32px 22px;border-radius:4px}
 .more{display:block;margin-top:24px}
 

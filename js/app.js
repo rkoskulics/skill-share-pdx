@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const main = $('main');
 const PAGE = 60;
 let store, me, profile, lastEmail = '';
-let find = { q: '', area: '' };
+let find = { q: '', area: '' }, limit = PAGE, findScroll = 0;
 try { const { q = '', area = '' } = JSON.parse(localStorage.getItem('skillshare-find')) || {}; find = { q, area }; } catch { /* storage may be off */ }
 
 // Builds an element. Text always goes in as text, never as markup.
@@ -110,12 +110,15 @@ function chatButton(m) {
   } }, `Message ${first} on ${via}`);
 }
 
+const badge = m => h('span', { class: 'badge', 'aria-hidden': 'true' }, initials(m.name));
+const personHash = m => '#person/' + encodeURIComponent(m.id);
+
 function flyer(s) {
   return h('li', { class: 'flyer' },
     h('h2', {}, s.title),
     s.details && h('p', { class: 'details' }, s.details),
-    h('div', { class: 'person' }, h('span', { class: 'badge', 'aria-hidden': 'true' }, initials(s.member.name)),
-      h('div', {}, h('strong', {}, s.member.name), h('span', {}, place(s.member)))),
+    h('div', { class: 'person' }, badge(s.member),
+      h('div', {}, h('a', { class: 'name', href: personHash(s.member), onclick() { findScroll = scrollY; } }, s.member.name), h('span', {}, place(s.member)))),
     s.member.id === me.id ? h('a', { class: 'button plain', href: '#teach' }, 'Edit your listing') : chatButton(s.member));
 }
 
@@ -123,7 +126,6 @@ async function findView() {
   const skills = await store.skills();
   const here = AREAS.filter(a => skills.some(s => s.member.area === a));
   if (!here.includes(find.area)) find.area = '';
-  let limit = PAGE;
   const list = h('ul', { class: 'flyers' });
   const count = h('p', { class: 'count', role: 'status' });
   const more = h('button', { type: 'button', class: 'more', onclick() { limit += PAGE; draw(); } }, 'Show more');
@@ -150,6 +152,21 @@ async function findView() {
     h('label', { for: 'q', class: 'sr' }, 'Search skills'),
     h('div', { class: 'finder' }, box, h('label', { for: 'where', class: 'sr' }, 'Area'), area)),
   h('section', { class: 'wrap' }, count, list, more)];
+}
+
+/* One person: everything they teach */
+
+async function personView() {
+  const theirs = (await store.skills()).filter(s => personHash(s.member) === location.hash);
+  const back = h('a', { class: 'back', href: '#find' }, 'Back to all skills');
+  if (!theirs.length) return h('section', { class: 'wrap' }, back,
+    h('h1', {}, 'No skills to show'), h('p', {}, 'This person isn’t listing anything right now.'));
+  const m = theirs[0].member;
+  return h('section', { class: 'wrap' }, back,
+    h('div', { class: 'person who' }, badge(m), h('div', {}, h('h1', {}, m.name), h('span', {}, place(m))),
+      m.id === me.id ? h('a', { class: 'button plain', href: '#teach' }, 'Edit your listings') : chatButton(m)),
+    h('p', { class: 'count' }, `${theirs.length} ${theirs.length === 1 ? 'skill' : 'skills'}`),
+    h('ul', { class: 'flyers' }, theirs.map(s => h('li', { class: 'flyer' }, h('h2', {}, s.title), s.details && h('p', { class: 'details' }, s.details)))));
 }
 
 /* My skills */
@@ -243,7 +260,7 @@ async function peopleView() {
 /* Shell */
 
 const show = view => main.replaceChildren(...[view].flat());
-const VIEWS = { find: findView, teach: () => teachView(), profile: profileView, people: peopleView };
+const VIEWS = { find: findView, person: personView, teach: () => teachView(), profile: profileView, people: peopleView };
 
 function nav() {
   const links = me && me.access !== 'none' && profile
@@ -262,12 +279,16 @@ async function route() {
   }
   if (me.access === 'none') return show(strangerView());
   if (!profile) return show(profileView());
-  let id = location.hash.slice(1);
+  let id = location.hash.slice(1).split('/')[0];
   if (!VIEWS[id] || (id === 'people' && me.access !== 'admin')) id = 'find';
   for (const a of $('nav').querySelectorAll('a')) a.toggleAttribute('aria-current', a.hash === '#' + id);
   try {
     const view = await VIEWS[id]();
-    if (mine === turn) show(view);
+    if (mine !== turn) return;
+    show(view);
+    if (id === 'person') scrollTo(0, 0);
+    // Coming back from a person returns to the same spot in the list.
+    if (id === 'find' && findScroll) { scrollTo(0, findScroll); findScroll = 0; }
   } catch {
     if (mine === turn) show(h('section', { class: 'wrap narrow' }, h('h1', {}, 'This page didn’t load'),
       h('p', {}, 'Check your connection and try again.'), h('button', { type: 'button', onclick: route }, 'Try again')));
